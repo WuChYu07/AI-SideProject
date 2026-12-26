@@ -8,15 +8,17 @@ This is a Python-based AI voice assistant capable of controlling music playback 
 🧵 Multi-threaded: Voice recognition and music control run independently
 🧠 Simple, modular design – easy to understand and extend
 🗣️ Voice Commands
-- Command	Action
-- music	Enters music control mode
-- play	Starts music playback
-- next	Skips to the next song
-- stop	Stops the music
-- loop	Enables loop mode
-- end	Plays each song once only
-- exit / stop listening	Exits command mode
-- 
+
+| Command | Action |
+|---|---|
+| music | Enters music control mode |
+| play | Starts music playback |
+| next | Skips to the next song |
+| stop | Stops the music |
+| loop | Plays the list again and again (default) |
+| end | Plays each song once only |
+| exit / stop listening | Exits command mode |
+
 🛠️ Tech Stack
 Python 3.10+
 Whisper by OpenAI
@@ -25,25 +27,25 @@ threading for concurrent tasks
 queue for command handling
 
 📁 Project Structure
+
+```
 Voice_Assistant_Thread/
-│
-├── Core/
-│   └── recorder.py       # Handles voice recording
-│
-├── Commands/
-│   └── music.py          # Music control logic
-│
-├── config.py             # Path configuration
-├── main.py               # Entry point
-└── README.md             # You're reading it!
+├── Core/recorder.py     # Handles voice recording
+├── Commands/music.py    # Music control logic
+├── config.py            # Path configuration
+├── main.py              # Entry point
+└── README.md            # You're reading it!
+```
 
 ▶️ Getting Started
-Install dependencies
+
+1. Put `.mp3` files in a folder and set its path as `MUSIC_FOLDER` in `config.py`.
+2. From the `Voice_To_Text/` folder:
+
+```bash
 pip install -r requirements.txt
-Prepare your music folder
-Put .mp3 files inside the MUSIC_FOLDER path defined in config.py.
-Run the app
-python main.py
+python -m Voice_Assistant_Thread.main
+```
 
 📌 Requirements
 Python 3.10+

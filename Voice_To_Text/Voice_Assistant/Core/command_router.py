@@ -1,15 +1,15 @@
 from Voice_Assistant.Commands import music
 
 def handle_command(text):
-    text = text.strip()
-    if text.startswith("music") or text.startswith("Music"):
-        music.play_music_backround()
+    text = text.strip().lower()
+    if text.startswith("music"):
+        music.play_music_background()
 
-    elif text.lower().startswith("switch") or text.startswith("Switch"):
+    elif text.startswith("switch"):
         music.next_song()
 
-    elif text.startswith("stop") or text.startswith("Stop"):
+    elif text.startswith("stop"):
         music.stop_music()
 
     else:
-        print("⚠️ Cannot identifying commands")
+        print("⚠️ Cannot identify the command")

@@ -1,8 +1,8 @@
 # main.py
 
+import os
 import threading
 import queue
-import time
 from Voice_Assistant_Thread.Commands.music import play, stop_music, next_song
 from Voice_Assistant_Thread.Core.recorder import record_audio
 import whisper
@@ -13,17 +13,25 @@ language = "en"
 
 # Thread-safe Queue for commands
 command_queue = queue.Queue()
-is_playing = threading.Event()  # If music is plaoying
+is_playing = threading.Event()  # if music is playing
 loop_mode = threading.Event()       # if loop_mode
 play_once_mode = threading.Event()  # if play whole file one time
+
+def listen(duration):
+    """Record, transcribe and return lower-case text without the final punctuation."""
+    audio_path = record_audio(duration=duration)
+    try:
+        result = model.transcribe(audio_path, language=language)
+    finally:
+        os.remove(audio_path)
+    return result["text"].strip().lower().rstrip(".!?,")
+
 
 # 🎧 Voice Recognition Thread
 def recognizer_thread():
     print("🎧 Stand by...(say 'music' to start player)")
     while True:
-        audio_path = record_audio(duration=2)
-        result = model.transcribe(audio_path, language=language)
-        text = result["text"].strip().lower()
+        text = listen(duration=2)
         print(f"🎧 Heard: {text}")
 
         if "music" in text:
@@ -33,9 +41,7 @@ def recognizer_thread():
 
 def command_loop():
     while True:
-        audio_path = record_audio(duration=3)
-        result = model.transcribe(audio_path, language=language)
-        text = result["text"].strip().lower()
+        text = listen(duration=3)
         print(f"🎤 Command: {text}")
 
         if text in ["exit", "stop listening"]:
@@ -73,7 +79,6 @@ def music_player_thread():
             loop_mode.clear()
             is_playing.clear()
         elif command == "next":
-            stop_music()
             next_song(play_once_mode, loop_mode)
         command_queue.task_done()
 

@@ -2,7 +2,7 @@ import pygame
 import os
 import threading
 import time
-from Voice_Assistant.config import MUSIC_FOLDER
+from Voice_Assistant_Thread.config import MUSIC_FOLDER
 
 pygame.mixer.init()
 current_song = 0
@@ -29,6 +29,8 @@ def _play_music_loop(songs, play_once_mode, loop_mode):
             if stop_flag.is_set():
                 return
             time.sleep(0.5)
+        if stop_flag.is_set():
+            return
 
         current_song += 1
         if play_once_mode.is_set() and current_song >= len(songs):
@@ -42,7 +44,7 @@ def start_playback_thread(songs, play_once_mode, loop_mode):
     playback_thread.start()
 
 def play(play_once_mode, loop_mode):
-    global stop_flag, playback_thread
+    global current_song
     songs = _get_music_files()
     if not songs:
         print("No Music Files!")
@@ -52,17 +54,24 @@ def play(play_once_mode, loop_mode):
         print("🎶 Already playing...")
         return
 
+    current_song %= len(songs)  # start over after the last song was played once
     stop_flag.clear()
     start_playback_thread(songs, play_once_mode, loop_mode)
 
+def _stop_and_wait():
+    """Stop the music and wait for the old thread, so two threads never play at once."""
+    stop_flag.set()
+    pygame.mixer.music.stop()
+    if playback_thread and playback_thread.is_alive():
+        playback_thread.join()
+
 def next_song(play_once_mode, loop_mode):
-    global current_song, stop_flag
+    global current_song
     songs = _get_music_files()
     if not songs:
         return
 
-    stop_flag.set()
-    pygame.mixer.music.stop()
+    _stop_and_wait()
 
     current_song = (current_song + 1) % len(songs)
     stop_flag.clear()
@@ -70,7 +79,5 @@ def next_song(play_once_mode, loop_mode):
     print(f"⏭️ Next: {songs[current_song]}")
 
 def stop_music():
-    global stop_flag
-    stop_flag.set()
-    pygame.mixer.music.stop()
+    _stop_and_wait()
     print("⏹️ Music stopped!")

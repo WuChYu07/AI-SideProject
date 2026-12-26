@@ -2,3 +2,4 @@ SpeechRecognition
 pyaudio
 openai-whisper
 streamlit
+streamlit-audiorecorder

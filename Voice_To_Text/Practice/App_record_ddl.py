@@ -19,7 +19,7 @@ model = whisper.load_model("base")
 #----Upload Files------------
 uploaded_file = st.file_uploader("或上傳音訊檔（wav/mp3/m4a）", type=["wav", "mp3", "m4a"])
 
-#-------Fuctionality of Record-------------
+#-------Recording-------------
 st.markdown("點擊開始錄音")
 audio = audiorecorder("🔴 點我開始 / 停止錄音", "🎙️ 錄音中...")
 
